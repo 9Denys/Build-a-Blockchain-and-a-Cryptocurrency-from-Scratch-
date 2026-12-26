@@ -2,7 +2,7 @@
 
 ## Опис проєкту
 
-У межах університетської практичної роботи за матеріалами курсу Udemy досліджено роботу мережі блокчейну на прикладі переказу навчальних монет. Кожен вузол має власний гаманець і копію блокчейну. Підписані транзакції потрапляють до пулу, а під час майнінгу вузол перевіряє їх, формує новий блок і синхронізує ланцюг з іншими вузлами.
+У межах роботи за матеріалами курсу Udemy досліджено роботу мережі блокчейну на прикладі переказу навчальних монет. Кожен вузол має власний гаманець і копію блокчейну. Підписані транзакції потрапляють до пулу, а під час майнінгу вузол перевіряє їх, формує новий блок і синхронізує ланцюг з іншими вузлами.
 
 ## Реалізований функціонал
 
@@ -108,33 +108,3 @@ node ./node_modules/jest/bin/jest.js --runInBand
 - Виправлено обробку блоків із текстовими даними.
 - Додано маршрут `GET /balance` відповідно до додаткового завдання курсу.
 
-## Джерела
-
-Проєкт є адаптацією оригінального навчального проєкту курсу [Build a Blockchain and a Cryptocurrency from Scratch](https://www.udemy.com/course/build-blockchain/) на Udemy. Автор курсу — David Joseph Katz.
-
-[Оригінальний репозиторій на GitHub](https://github.com/15Dkatz/sf-chain-guides). В оригінальному файлі `package.json` зазначено ліцензію ISC.
-
-<details>
-<summary>Текст ліцензії ISC</summary>
-
-В оригінальному проєкті не вказано рік і правовласника для повідомлення про авторські права. У [тексті ліцензії ISC](https://spdx.org/licenses/ISC.html) нижче збережено шаблонні позначення цих полів.
-
-```text
-ISC License
-
-Copyright <YEAR> <OWNER>
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-```
-
-</details>
