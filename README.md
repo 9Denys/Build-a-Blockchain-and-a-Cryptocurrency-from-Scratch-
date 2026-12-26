@@ -108,3 +108,5 @@ node ./node_modules/jest/bin/jest.js --runInBand
 - Виправлено обробку блоків із текстовими даними.
 - Додано маршрут `GET /balance` відповідно до додаткового завдання курсу.
 
+Джерела
+Проєкт є адаптацією оригінального навчального проєкту курсу Build a Blockchain and a Cryptocurrency from Scratch на Udemy. Автор курсу — David Joseph Katz.
