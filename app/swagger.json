@@ -1,0 +1,222 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Blockchain and Cryptocurrency API",
+    "description": "Навчальна блокчейн-система з підтримкою криптовалютних транзакцій, майнінгу та синхронізації вузлів.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [
+    { "name": "Блокчейн" },
+    { "name": "Гаманець" },
+    { "name": "Транзакції" },
+    { "name": "Майнінг" }
+  ],
+  "paths": {
+    "/blocks": {
+      "get": {
+        "tags": ["Блокчейн"],
+        "summary": "Отримати всі блоки",
+        "description": "Повертає ланцюг поточного вузла від початкового блоку до останнього.",
+        "responses": {
+          "200": {
+            "description": "Масив блоків у порядку додавання.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "timestamp": {
+                        "oneOf": [
+                          { "type": "string", "enum": ["Genesis time"] },
+                          { "type": "integer", "format": "int64", "description": "Час створення в мілісекундах від початку епохи Unix." }
+                        ]
+                      },
+                      "lastHash": { "type": "string" },
+                      "hash": { "type": "string" },
+                      "data": { "description": "Дані з /mine або масив транзакцій. У початковому блоці масив порожній." },
+                      "nonce": { "type": "integer" },
+                      "difficulty": { "type": "integer" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mine": {
+      "post": {
+        "tags": ["Блокчейн"],
+        "summary": "Створити блок із даними",
+        "description": "Додає блок із переданими даними та синхронізує ланцюг із підключеними вузлами.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": { "description": "Дані для запису в блок, наприклад текст." }
+                }
+              },
+              "example": { "data": "Test block" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/paths/~1blocks/get/responses/200" },
+          "302": { "$ref": "#/components/responses/BlocksRedirect" }
+        }
+      }
+    },
+    "/public-key": {
+      "get": {
+        "tags": ["Гаманець"],
+        "summary": "Отримати публічний ключ",
+        "description": "Повертає адресу гаманця поточного вузла для отримання переказів.",
+        "responses": {
+          "200": {
+            "description": "Публічний ключ гаманця у шістнадцятковому форматі.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "publicKey": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/balance": {
+      "get": {
+        "tags": ["Гаманець"],
+        "summary": "Отримати баланс гаманця",
+        "description": "Обчислює баланс за даними блокчейну без урахування непідтверджених транзакцій.",
+        "responses": {
+          "200": {
+            "description": "Поточний баланс у навчальних монетах.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "balance": { "type": "number", "example": 500 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions": {
+      "get": {
+        "tags": ["Транзакції"],
+        "summary": "Переглянути непідтверджені транзакції",
+        "description": "Повертає вміст пулу транзакцій поточного вузла.",
+        "responses": {
+          "200": {
+            "description": "Масив транзакцій, які очікують на підтвердження.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "input": {
+                        "type": "object",
+                        "properties": {
+                          "timestamp": { "type": "integer", "format": "int64" },
+                          "amount": { "type": "number", "description": "Баланс відправника на момент підписання." },
+                          "address": { "type": "string" },
+                          "signature": {
+                            "type": "object",
+                            "properties": {
+                              "r": { "type": "string" },
+                              "s": { "type": "string" },
+                              "recoveryParam": { "type": "integer" }
+                            }
+                          }
+                        }
+                      },
+                      "outputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "amount": { "type": "number" },
+                            "address": { "type": "string" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transact": {
+      "post": {
+        "tags": ["Транзакції"],
+        "summary": "Створити або оновити транзакцію",
+        "description": "Замініть PUBLIC_KEY на публічний ключ гаманця отримувача з GET /public-key на його вузлі. Надішліть запит на вузлі відправника.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["recipient", "amount"],
+                "properties": {
+                  "recipient": { "type": "string", "description": "Публічний ключ отримувача." },
+                  "amount": { "type": "number", "description": "Сума переказу в навчальних монетах." }
+                }
+              },
+              "example": { "recipient": "PUBLIC_KEY", "amount": 100 }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/paths/~1transactions/get/responses/200" },
+          "302": {
+            "description": "Перенаправлення на GET /transactions. Після переходу браузер отримує поточний пул транзакцій (200).",
+            "headers": {
+              "Location": { "description": "Адреса пулу транзакцій.", "schema": { "type": "string", "example": "/transactions" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine-transactions": {
+      "get": {
+        "tags": ["Майнінг"],
+        "summary": "Підтвердити транзакції та отримати винагороду",
+        "description": "Створює блок із перевіреними транзакціями та винагородою майнеру, синхронізує ланцюг і очищає пул.",
+        "responses": {
+          "200": { "$ref": "#/paths/~1blocks/get/responses/200" },
+          "302": { "$ref": "#/components/responses/BlocksRedirect" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "BlocksRedirect": {
+        "description": "Перенаправлення на GET /blocks. Після переходу браузер отримує оновлений ланцюг блоків (200).",
+        "headers": {
+          "Location": { "description": "Адреса ланцюга блоків.", "schema": { "type": "string", "example": "/blocks" } }
+        }
+      }
+    }
+  }
+}
